@@ -201,6 +201,13 @@ jobs:
         if: steps.params.outputs.scope == 'Conformance + Repo Health'
         run: cd /tmp/csharp-sdk && dotnet build --verbosity quiet
 
+      - name: Set MCP_CONFORMANCE_PACKAGE override
+        if: steps.params.outputs.scope == 'Conformance + Repo Health' && (steps.params.outputs.conformance_repo != 'modelcontextprotocol/conformance' || steps.params.outputs.conformance_branch != 'main')
+        env:
+          CONF_REPO: ${{ steps.params.outputs.conformance_repo }}
+          CONF_BRANCH: ${{ steps.params.outputs.conformance_branch }}
+        run: echo "MCP_CONFORMANCE_PACKAGE=github:${CONF_REPO}#${CONF_BRANCH}" >> "$GITHUB_ENV"
+
       - name: Start conformance server
         if: steps.params.outputs.scope == 'Conformance + Repo Health'
         run: |
