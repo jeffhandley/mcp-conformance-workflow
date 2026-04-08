@@ -53,6 +53,7 @@ steps:
       AUDIT_SDK_BRANCH: ${{ needs.tier-check.outputs.csharp_sdk_branch }}
       AUDIT_CONF_REPO: ${{ needs.tier-check.outputs.conformance_repo }}
       AUDIT_CONF_BRANCH: ${{ needs.tier-check.outputs.conformance_branch }}
+      AUDIT_PACKAGE_OVERRIDE: ${{ needs.tier-check.outputs.package_override }}
     run: |
       echo "$TIER_CHECK_JSON" > /tmp/tier-check-scorecard.json
       mkdir -p /tmp/audit-params
@@ -62,6 +63,7 @@ steps:
       echo "$AUDIT_SDK_BRANCH" > /tmp/audit-params/csharp-sdk-branch
       echo "$AUDIT_CONF_REPO" > /tmp/audit-params/conformance-repo
       echo "$AUDIT_CONF_BRANCH" > /tmp/audit-params/conformance-branch
+      echo "$AUDIT_PACKAGE_OVERRIDE" > /tmp/audit-params/package-override
 
 post-steps:
   - name: Write audit report to action summary
@@ -152,6 +154,7 @@ jobs:
       csharp_sdk_branch: ${{ steps.params.outputs.csharp_sdk_branch }}
       conformance_repo: ${{ steps.params.outputs.conformance_repo }}
       conformance_branch: ${{ steps.params.outputs.conformance_branch }}
+      package_override: ${{ steps.params.outputs.package_override }}
     steps:
       - name: Resolve parameters
         id: params
@@ -171,6 +174,14 @@ jobs:
           CONF_BRANCH="${INPUT_CONF#*:}"
           echo "conformance_repo=${CONF_REPO}" >> "$GITHUB_OUTPUT"
           echo "conformance_branch=${CONF_BRANCH}" >> "$GITHUB_OUTPUT"
+          PACKAGE_OVERRIDE=false
+          if [ "$CONF_REPO" != "modelcontextprotocol/conformance" ] || [ "$CONF_BRANCH" != "main" ]; then
+            PACKAGE_OVERRIDE=true
+          fi
+          echo "package_override=${PACKAGE_OVERRIDE}" >> "$GITHUB_OUTPUT"
+          echo "C# SDK target: ${SDK_REPO}#${SDK_BRANCH}"
+          echo "Conformance target: ${CONF_REPO}#${CONF_BRANCH}"
+          echo "MCP_CONFORMANCE_PACKAGE override specified: ${PACKAGE_OVERRIDE}"
 
       - name: Setup .NET SDK
         uses: actions/setup-dotnet@v5
@@ -200,6 +211,13 @@ jobs:
       - name: Build C# SDK
         if: steps.params.outputs.scope == 'Conformance + Repo Health'
         run: cd /tmp/csharp-sdk && dotnet build --verbosity quiet
+
+      - name: Set MCP_CONFORMANCE_PACKAGE override
+        if: steps.params.outputs.scope == 'Conformance + Repo Health' && (steps.params.outputs.conformance_repo != 'modelcontextprotocol/conformance' || steps.params.outputs.conformance_branch != 'main')
+        env:
+          CONF_REPO: ${{ steps.params.outputs.conformance_repo }}
+          CONF_BRANCH: ${{ steps.params.outputs.conformance_branch }}
+        run: echo "MCP_CONFORMANCE_PACKAGE=github:${CONF_REPO}#${CONF_BRANCH}" >> "$GITHUB_ENV"
 
       - name: Start conformance server
         if: steps.params.outputs.scope == 'Conformance + Repo Health'

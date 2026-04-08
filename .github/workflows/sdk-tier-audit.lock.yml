@@ -22,12 +22,12 @@
 #
 # SDK Tier Audit
 #
-# gh-aw-metadata: {"schema_version":"v3","frontmatter_hash":"9057f6bdae085366734f4af5f0b5f55a96968d48627f96d0374910f0d29ac92c","compiler_version":"v0.66.1","strict":true,"agent_id":"copilot"}
+# gh-aw-metadata: {"schema_version":"v3","frontmatter_hash":"bc9b654029c3c4700ebaa82435fd657179084e9c073653fcae84a376994b6140","compiler_version":"v0.66.1","strict":true,"agent_id":"copilot"}
 
 name: "SDK Tier Audit"
 "on":
   schedule:
-  - cron: "10 11 * * 4"
+  - cron: "18 11 * * 4"
     # Friendly format: weekly on thursday around 6:30am utc-5 (scattered)
   # steps: # Steps injected into pre-activation job
   # - name: Checkout the select-copilot-pat action folder
@@ -193,14 +193,14 @@ jobs:
         run: |
           bash ${RUNNER_TEMP}/gh-aw/actions/create_prompt_first.sh
           {
-          cat << 'GH_AW_PROMPT_c2561529c84de816_EOF'
+          cat << 'GH_AW_PROMPT_042266f84684ec8d_EOF'
           <system>
-          GH_AW_PROMPT_c2561529c84de816_EOF
+          GH_AW_PROMPT_042266f84684ec8d_EOF
           cat "${RUNNER_TEMP}/gh-aw/prompts/xpia.md"
           cat "${RUNNER_TEMP}/gh-aw/prompts/temp_folder_prompt.md"
           cat "${RUNNER_TEMP}/gh-aw/prompts/markdown.md"
           cat "${RUNNER_TEMP}/gh-aw/prompts/safe_outputs_prompt.md"
-          cat << 'GH_AW_PROMPT_c2561529c84de816_EOF'
+          cat << 'GH_AW_PROMPT_042266f84684ec8d_EOF'
           <safe-output-tools>
           Tools: create_issue, missing_tool, missing_data, noop
           </safe-output-tools>
@@ -232,12 +232,12 @@ jobs:
           {{/if}}
           </github-context>
           
-          GH_AW_PROMPT_c2561529c84de816_EOF
+          GH_AW_PROMPT_042266f84684ec8d_EOF
           cat "${RUNNER_TEMP}/gh-aw/prompts/github_mcp_tools_with_safeoutputs_prompt.md"
-          cat << 'GH_AW_PROMPT_c2561529c84de816_EOF'
+          cat << 'GH_AW_PROMPT_042266f84684ec8d_EOF'
           </system>
           {{#runtime-import .github/workflows/sdk-tier-audit.md}}
-          GH_AW_PROMPT_c2561529c84de816_EOF
+          GH_AW_PROMPT_042266f84684ec8d_EOF
           } > "$GH_AW_PROMPT"
       - name: Interpolate variables and render templates
         uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
@@ -364,6 +364,7 @@ jobs:
           AUDIT_CONF_BRANCH: ${{ needs.tier-check.outputs.conformance_branch }}
           AUDIT_CONF_REPO: ${{ needs.tier-check.outputs.conformance_repo }}
           AUDIT_OUTPUT: ${{ needs.tier-check.outputs.output }}
+          AUDIT_PACKAGE_OVERRIDE: ${{ needs.tier-check.outputs.package_override }}
           AUDIT_SCOPE: ${{ needs.tier-check.outputs.scope }}
           AUDIT_SDK_BRANCH: ${{ needs.tier-check.outputs.csharp_sdk_branch }}
           AUDIT_SDK_REPO: ${{ needs.tier-check.outputs.csharp_sdk_repo }}
@@ -378,6 +379,7 @@ jobs:
           echo "$AUDIT_SDK_BRANCH" > /tmp/audit-params/csharp-sdk-branch
           echo "$AUDIT_CONF_REPO" > /tmp/audit-params/conformance-repo
           echo "$AUDIT_CONF_BRANCH" > /tmp/audit-params/conformance-branch
+          echo "$AUDIT_PACKAGE_OVERRIDE" > /tmp/audit-params/package-override
 
       - name: Configure Git credentials
         env:
@@ -425,12 +427,12 @@ jobs:
           mkdir -p ${RUNNER_TEMP}/gh-aw/safeoutputs
           mkdir -p /tmp/gh-aw/safeoutputs
           mkdir -p /tmp/gh-aw/mcp-logs/safeoutputs
-          cat > ${RUNNER_TEMP}/gh-aw/safeoutputs/config.json << 'GH_AW_SAFE_OUTPUTS_CONFIG_86ce87cfaa56791d_EOF'
+          cat > ${RUNNER_TEMP}/gh-aw/safeoutputs/config.json << 'GH_AW_SAFE_OUTPUTS_CONFIG_a8bf40a226f13372_EOF'
           {"create_issue":{"close_older_issues":true,"labels":["automation"],"max":1,"title_prefix":"[C# SDK Tier Audit] "},"missing_data":{},"missing_tool":{},"noop":{"max":1,"report-as-issue":"false"}}
-          GH_AW_SAFE_OUTPUTS_CONFIG_86ce87cfaa56791d_EOF
+          GH_AW_SAFE_OUTPUTS_CONFIG_a8bf40a226f13372_EOF
       - name: Write Safe Outputs Tools
         run: |
-          cat > ${RUNNER_TEMP}/gh-aw/safeoutputs/tools_meta.json << 'GH_AW_SAFE_OUTPUTS_TOOLS_META_8590df58ad39dcf8_EOF'
+          cat > ${RUNNER_TEMP}/gh-aw/safeoutputs/tools_meta.json << 'GH_AW_SAFE_OUTPUTS_TOOLS_META_0fc85fb6dfde67a2_EOF'
           {
             "description_suffixes": {
               "create_issue": " CONSTRAINTS: Maximum 1 issue(s) can be created. Title will be prefixed with \"[C# SDK Tier Audit] \". Labels [\"automation\"] will be automatically added."
@@ -438,8 +440,8 @@ jobs:
             "repo_params": {},
             "dynamic_tools": []
           }
-          GH_AW_SAFE_OUTPUTS_TOOLS_META_8590df58ad39dcf8_EOF
-          cat > ${RUNNER_TEMP}/gh-aw/safeoutputs/validation.json << 'GH_AW_SAFE_OUTPUTS_VALIDATION_66482c4b5a6b576c_EOF'
+          GH_AW_SAFE_OUTPUTS_TOOLS_META_0fc85fb6dfde67a2_EOF
+          cat > ${RUNNER_TEMP}/gh-aw/safeoutputs/validation.json << 'GH_AW_SAFE_OUTPUTS_VALIDATION_fc97d2bea449aefa_EOF'
           {
             "create_issue": {
               "defaultMax": 1,
@@ -532,7 +534,7 @@ jobs:
               }
             }
           }
-          GH_AW_SAFE_OUTPUTS_VALIDATION_66482c4b5a6b576c_EOF
+          GH_AW_SAFE_OUTPUTS_VALIDATION_fc97d2bea449aefa_EOF
           node ${RUNNER_TEMP}/gh-aw/actions/generate_safe_outputs_tools.cjs
       - name: Generate Safe Outputs MCP Server Config
         id: safe-outputs-config
@@ -600,7 +602,7 @@ jobs:
           export MCP_GATEWAY_DOCKER_COMMAND='docker run -i --rm --network host -v /var/run/docker.sock:/var/run/docker.sock -e MCP_GATEWAY_PORT -e MCP_GATEWAY_DOMAIN -e MCP_GATEWAY_API_KEY -e MCP_GATEWAY_PAYLOAD_DIR -e MCP_GATEWAY_PAYLOAD_SIZE_THRESHOLD -e DEBUG -e MCP_GATEWAY_LOG_DIR -e GH_AW_MCP_LOG_DIR -e GH_AW_SAFE_OUTPUTS -e GH_AW_SAFE_OUTPUTS_CONFIG_PATH -e GH_AW_SAFE_OUTPUTS_TOOLS_PATH -e GH_AW_ASSETS_BRANCH -e GH_AW_ASSETS_MAX_SIZE_KB -e GH_AW_ASSETS_ALLOWED_EXTS -e DEFAULT_BRANCH -e GITHUB_MCP_SERVER_TOKEN -e GITHUB_MCP_GUARD_MIN_INTEGRITY -e GITHUB_MCP_GUARD_REPOS -e GITHUB_REPOSITORY -e GITHUB_SERVER_URL -e GITHUB_SHA -e GITHUB_WORKSPACE -e GITHUB_TOKEN -e GITHUB_RUN_ID -e GITHUB_RUN_NUMBER -e GITHUB_RUN_ATTEMPT -e GITHUB_JOB -e GITHUB_ACTION -e GITHUB_EVENT_NAME -e GITHUB_EVENT_PATH -e GITHUB_ACTOR -e GITHUB_ACTOR_ID -e GITHUB_TRIGGERING_ACTOR -e GITHUB_WORKFLOW -e GITHUB_WORKFLOW_REF -e GITHUB_WORKFLOW_SHA -e GITHUB_REF -e GITHUB_REF_NAME -e GITHUB_REF_TYPE -e GITHUB_HEAD_REF -e GITHUB_BASE_REF -e GH_AW_SAFE_OUTPUTS_PORT -e GH_AW_SAFE_OUTPUTS_API_KEY -v /tmp/gh-aw/mcp-payloads:/tmp/gh-aw/mcp-payloads:rw -v /opt:/opt:ro -v /tmp:/tmp:rw -v '"${GITHUB_WORKSPACE}"':'"${GITHUB_WORKSPACE}"':rw ghcr.io/github/gh-aw-mcpg:v0.2.12'
           
           mkdir -p /home/runner/.copilot
-          cat << GH_AW_MCP_CONFIG_718955b16c63d18a_EOF | bash ${RUNNER_TEMP}/gh-aw/actions/start_mcp_gateway.sh
+          cat << GH_AW_MCP_CONFIG_a58b585c59608e3e_EOF | bash ${RUNNER_TEMP}/gh-aw/actions/start_mcp_gateway.sh
           {
             "mcpServers": {
               "github": {
@@ -644,7 +646,7 @@ jobs:
               "payloadDir": "${MCP_GATEWAY_PAYLOAD_DIR}"
             }
           }
-          GH_AW_MCP_CONFIG_718955b16c63d18a_EOF
+          GH_AW_MCP_CONFIG_a58b585c59608e3e_EOF
       - name: Download activation artifact
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
@@ -1222,6 +1224,7 @@ jobs:
       csharp_sdk_branch: ${{ steps.params.outputs.csharp_sdk_branch }}
       csharp_sdk_repo: ${{ steps.params.outputs.csharp_sdk_repo }}
       output: ${{ steps.params.outputs.output }}
+      package_override: ${{ steps.params.outputs.package_override }}
       scope: ${{ steps.params.outputs.scope }}
       tier_check_json: ${{ steps.tier-check.outputs.result || steps.tier-check-health.outputs.result }}
     steps:
@@ -1247,6 +1250,14 @@ jobs:
           CONF_BRANCH="${INPUT_CONF#*:}"
           echo "conformance_repo=${CONF_REPO}" >> "$GITHUB_OUTPUT"
           echo "conformance_branch=${CONF_BRANCH}" >> "$GITHUB_OUTPUT"
+          PACKAGE_OVERRIDE=false
+          if [ "$CONF_REPO" != "modelcontextprotocol/conformance" ] || [ "$CONF_BRANCH" != "main" ]; then
+            PACKAGE_OVERRIDE=true
+          fi
+          echo "package_override=${PACKAGE_OVERRIDE}" >> "$GITHUB_OUTPUT"
+          echo "C# SDK target: ${SDK_REPO}#${SDK_BRANCH}"
+          echo "Conformance target: ${CONF_REPO}#${CONF_BRANCH}"
+          echo "MCP_CONFORMANCE_PACKAGE override specified: ${PACKAGE_OVERRIDE}"
         env:
           INPUT_CONF: ${{ github.event.inputs.conformance || 'modelcontextprotocol/conformance:main' }}
           INPUT_OUTPUT: ${{ github.event.inputs.output || 'Create Issue' }}
@@ -1275,6 +1286,12 @@ jobs:
       - name: "Build C# SDK"
         if: steps.params.outputs.scope == 'Conformance + Repo Health'
         run: cd /tmp/csharp-sdk && dotnet build --verbosity quiet
+      - name: Set MCP_CONFORMANCE_PACKAGE override
+        if: steps.params.outputs.scope == 'Conformance + Repo Health' && (steps.params.outputs.conformance_repo != 'modelcontextprotocol/conformance' || steps.params.outputs.conformance_branch != 'main')
+        run: "echo \"MCP_CONFORMANCE_PACKAGE=github:${CONF_REPO}#${CONF_BRANCH}\" >> \"$GITHUB_ENV\""
+        env:
+          CONF_BRANCH: ${{ steps.params.outputs.conformance_branch }}
+          CONF_REPO: ${{ steps.params.outputs.conformance_repo }}
       - name: Start conformance server
         if: steps.params.outputs.scope == 'Conformance + Repo Health'
         run: |
